@@ -1,0 +1,86 @@
+# ── Security Hardening: Block sensitive files and attack vectors ──────────────
+# Prevent directory listing
+Options -Indexes
+
+# Block XML-RPC completely
+<Files "xmlrpc.php">
+  Require all denied
+</Files>
+
+# Block access to hidden files and directories (except .well-known)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule "(^|/)\.(?!well-known)" - [F]
+</IfModule>
+
+# Block sensitive extensions
+<FilesMatch "\.(bak|config|dist|inc|ini|log|sh|sql|sw[op]|suspected)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /markazawisblog/
+
+# ── 1. 301 Redirect: Strip .php from browser URLs ───────────────────────────
+# If the browser requests a theme page with .php, 301 redirect to clean URL.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/(?:markazawisblog/)?institutions?\.php\?code=([^\s&]+) [NC]
+RewriteRule ^institutions?\.php$ /markazawisblog/institution/%1? [R=301,L,NE]
+
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/(?:markazawisblog/)?institutions?\.php(?:\s|\?) [NC]
+RewriteRule ^institutions?\.php$ /markazawisblog/institutions [R=301,L,QSA]
+
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/(?:markazawisblog/)?article\.php\?slug=([^\s&]+) [NC]
+RewriteRule ^article\.php$ /markazawisblog/article/%1? [R=301,L,NE]
+
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/(?:markazawisblog/)?author\.php\?author=([^\s&]+) [NC]
+RewriteRule ^author\.php$ /markazawisblog/author/%1? [R=301,L,NE]
+
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/(?:markazawisblog/)?(about|read|category|events|guidelines|contact|activate|subscribe|login|mycorner|coordinator-login|review)\.php(?:\s|\?|#) [NC]
+RewriteRule ^(about|read|category|events|guidelines|contact|activate|subscribe|login|mycorner|coordinator-login|review)\.php$ /markazawisblog/$1 [R=301,L,QSA]
+
+# ── 2. Pretty URLs ───────────────────────────────────────────────────────────
+# /(article|story|poem|essay)/some-title-slug  →  article.php?slug=some-title-slug
+RewriteRule ^(article|story|poem|essay)/(.+?)/?$ wp-content/themes/awis_blog/article.php?slug=$2&writing_type=$1 [B,L,QSA]
+
+
+# /author/some-author-name  →  author.php?author=some-author-name
+RewriteRule ^author/(.+?)/?$ wp-content/themes/awis_blog/author.php?author=$1 [B,L,QSA]
+
+# /institution/some-code  →  institution.php?code=some-code
+RewriteRule ^institution/(.+?)/?$ wp-content/themes/awis_blog/institution.php?code=$1 [B,L,QSA]
+RewriteRule ^institutions/?$ wp-content/themes/awis_blog/institution.php [L,QSA]
+
+# /category/some-cat-slug  →  category.php?type=some-cat-slug
+RewriteRule ^category/([^/]+)/?$ wp-content/themes/awis_blog/category.php?type=$1 [B,L,QSA]
+
+# ── 3. Clean extensionless theme page routing ────────────────────────────────
+RewriteRule ^(about|read|category|events|guidelines|contact|activate|subscribe|login|mycorner|coordinator-login|review)/?$ wp-content/themes/awis_blog/$1.php [L,QSA]
+RewriteRule ^submit/?$ wp-content/themes/awis_blog/mycorner.php [L,QSA]
+
+# ── 4. Fallback for internal / legacy requests & assets ──────────────────────
+RewriteRule ^(about|read|category|events|guidelines|submit|contact|article|activate|subscribe|login|mycorner|coordinator-login|review|author|institution|institutions)\.php$ wp-content/themes/awis_blog/$1.php [L,QSA]
+RewriteRule ^images/(.*)$ wp-content/themes/awis_blog/images/$1 [L,QSA]
+RewriteRule ^assets/(.*)$ wp-content/themes/awis_blog/assets/$1 [L,QSA]
+</IfModule>
+
+# BEGIN WordPress
+# The directives (lines) between "BEGIN WordPress" and "END WordPress" are
+# dynamically generated, and should only be modified via WordPress filters.
+# Any changes to the directives between these markers will be overwritten.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /markazawisblog/
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /markazawisblog/index.php [L]
+</IfModule>
+
+# END WordPress

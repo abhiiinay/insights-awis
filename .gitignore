@@ -1,0 +1,53 @@
+# ── Secrets & Environment-Specific Config (NEVER commit) ─────────────────────
+wp-config.php
+wp-content/themes/awis_blog/includes/erp-direct-config.php
+.env
+.env.*
+
+# ── Runtime Uploads & Generated Media ────────────────────────────────────────
+!wp-content/themes/awis_blog/images/uploads/.htaccess
+
+# ── Runtime Data & Logs ──────────────────────────────────────────────────────
+wp-content/themes/awis_blog/data/*.log
+wp-content/themes/awis_blog/data/*.jsonl
+wp-content/themes/awis_blog/data/accounts.json
+*.log
+error_log
+debug.log
+wp-content/debug.log
+
+# ── Cache & Object Cache Artifacts ───────────────────────────────────────────
+wp-content/cache/
+wp-content/.wp-object-cache*
+wp-content/advanced-cache.php
+wp-content/object-cache.php
+
+# ── Backups, Archives & Temp Files ───────────────────────────────────────────
+*.zip
+*.tar.gz
+*.sql
+*.sql.gz
+*.bak
+*.bk
+*.bk.php
+*.bk.css
+*.tmp
+*.swp
+
+# ── OS & IDE Files ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
+vendor/
+
+# ── Optional: Uncomment below if you only want to track custom theme/plugins ─
+# wp-admin/
+# wp-includes/
+# wp-*.php
+# xmlrpc.php
+# license.txt
+# readme.html
+
